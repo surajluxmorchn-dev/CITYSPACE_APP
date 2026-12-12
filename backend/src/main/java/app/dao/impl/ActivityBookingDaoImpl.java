@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.dao.ActivityBookingDao;
 import app.dto.ActivityBookingUserResponse;
+import app.dto.ActivityBookingVendorResponse;
 import app.entity.Booking;
 import app.exception.BookingNotAvailableException;
 import app.mapper.ActivityBookingMapper;
@@ -114,6 +115,51 @@ public class ActivityBookingDaoImpl implements ActivityBookingDao {
             return booking;
         }
     };
+
+    private final RowMapper<ActivityBookingVendorResponse> vendorBookingRowMapper =
+            (rs, rowNum) -> {
+                ActivityBookingVendorResponse response =
+                        new ActivityBookingVendorResponse();
+                response.setBookingId(rs.getString("booking_id"));
+                response.setCustomerName(rs.getString("customer_name"));
+                response.setCustomerPhone(rs.getString("customer_phone"));
+                response.setCustomerEmail(rs.getString("customer_email"));
+                response.setActivityId(rs.getString("activity_id"));
+                response.setActivityName(rs.getString("activity_name"));
+                response.setVenue(rs.getString("venue"));
+                response.setLocation(rs.getString("location"));
+
+                String bookingDate = rs.getString("booking_date");
+                if (bookingDate != null && !bookingDate.isBlank()) {
+                    response.setBookingDate(
+                            java.time.LocalDate.parse(bookingDate));
+                }
+
+                String slotDate = rs.getString("slot_date");
+                if (slotDate != null && !slotDate.isBlank()) {
+                    response.setSlotDate(java.time.LocalDate.parse(slotDate));
+                }
+
+                String slotStart = rs.getString("slot_start_time");
+                String slotEnd = rs.getString("slot_end_time");
+                response.setSlotTiming(
+                        slotStart == null ? slotEnd
+                                : slotEnd == null ? slotStart
+                                        : slotStart + " - " + slotEnd);
+                response.setParticipants(
+                        rs.getObject("participants", Integer.class));
+                response.setTicketTier(rs.getString("ticket_tier"));
+                response.setAmount(rs.getBigDecimal("amount"));
+                response.setPaymentMethod(rs.getString("payment_method"));
+                response.setPromoCode(rs.getString("promo_code"));
+                response.setSpecialRequests(rs.getString("special_requests"));
+                response.setStatus(rs.getString("status"));
+                if (rs.getTimestamp("booked_at") != null) {
+                    response.setBookedAt(
+                            rs.getTimestamp("booked_at").toLocalDateTime());
+                }
+                return response;
+            };
     
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -268,21 +314,27 @@ public class ActivityBookingDaoImpl implements ActivityBookingDao {
     }
 
 	@Override
-	public List<ActivityBookingUserResponse> getAllBookings() {
-		// TODO Auto-generated method stub
-		return null;
+	public List<ActivityBookingVendorResponse> getAllBookings() {
+		return jdbcTemplate.query(getAllBookingsSql, vendorBookingRowMapper);
 	}
 
 	@Override
-	public List<ActivityBookingUserResponse> getBookingsByActivityId(String activityId) {
-		// TODO Auto-generated method stub
-		return null;
+	public List<ActivityBookingVendorResponse> getBookingsByActivityId(String activityId) {
+		return jdbcTemplate.query(
+                getBookingsByActivityIdSql,
+                vendorBookingRowMapper,
+                activityId,
+                activityId);
 	}
 
 	@Override
-	public List<ActivityBookingUserResponse> getBookingsByVendorId(String vendorId) {
-		// TODO Auto-generated method stub
-		return null;
+	public List<ActivityBookingVendorResponse> getBookingsByVendorId(String vendorId) {
+		return jdbcTemplate.query(
+                getBookingsByVendorIdSql,
+                vendorBookingRowMapper,
+                vendorId,
+                vendorId,
+                vendorId);
 	}
 }
 

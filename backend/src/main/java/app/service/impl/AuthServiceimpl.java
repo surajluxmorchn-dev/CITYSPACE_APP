@@ -115,7 +115,35 @@ public class AuthServiceimpl implements AuthService {
 
         if (existingUser != null) {
 
-            return "Email already registered";
+            if (existingUser.isEmailVerified()
+                    || existingUser.getRole() == null
+                    || auth.getRole() == null
+                    || !existingUser.getRole()
+                            .equalsIgnoreCase(auth.getRole())) {
+
+                return "Email already registered";
+            }
+
+            String otp = generateOtp();
+
+            while (otp.equals(existingUser.getOtp())) {
+                otp = generateOtp();
+            }
+
+            int updated =
+                    authRepository.updatePendingRegistrationOtp(
+                            email,
+                            otp
+                    );
+
+            if (updated <= 0) {
+                return "Email already registered";
+            }
+
+            emailService.sendOtp(email, otp);
+
+            return "Registration successful. "
+                    + "A new verification OTP was sent to your email.";
         }
 
         // Encode password using BCrypt
@@ -157,6 +185,44 @@ public class AuthServiceimpl implements AuthService {
         }
 
         return "Registration failed";
+    }
+
+    @Override
+    @Transactional
+    public String resendRegistrationOtp(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return "Email is required";
+        }
+
+        String normalizedEmail = email.trim();
+        if (!normalizedEmail.matches(EMAIL_PATTERN)) {
+            return "Please enter a valid email address";
+        }
+
+        Auth existingUser = authRepository.getByEmail(normalizedEmail);
+        if (existingUser == null) {
+            return "No pending registration found for this email";
+        }
+
+        if (existingUser.isEmailVerified()) {
+            return "This email is already verified. Please sign in instead.";
+        }
+
+        String otp = generateOtp();
+        while (otp.equals(existingUser.getOtp())) {
+            otp = generateOtp();
+        }
+
+        int updated = authRepository.updatePendingRegistrationOtp(
+                normalizedEmail,
+                otp
+        );
+        if (updated <= 0) {
+            return "This email is already verified. Please sign in instead.";
+        }
+
+        emailService.sendOtp(normalizedEmail, otp);
+        return "A new verification OTP was sent to your email.";
     }
 
     // ==================================================

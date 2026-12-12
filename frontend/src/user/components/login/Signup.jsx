@@ -567,8 +567,54 @@ const Signup = ({ onSuccess }) => {
     }
   };
 
+  const handleResendOtp = async () => {
+    if (signupInProgressRef.current) {
+      return;
+    }
+
+    signupInProgressRef.current = true;
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/auth/resend-registration-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email }),
+      });
+
+      const responseText = await response.text();
+      let responseData;
+      try {
+        responseData = JSON.parse(responseText);
+      } catch {
+        responseData = null;
+      }
+      const responseMessage =
+        typeof responseData?.message === 'string'
+          ? responseData.message
+          : responseText;
+
+      if (response.ok) {
+        toast.success(responseMessage || 'A new verification OTP was sent to your email.');
+      } else {
+        toast.error(responseMessage || `Unable to resend OTP (HTTP ${response.status}).`);
+      }
+    } catch (error) {
+      console.error('Unable to resend signup OTP:', error);
+      toast.error('Unable to resend OTP. Please try again.');
+    } finally {
+      signupInProgressRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (showOtp) {
+      await handleResendOtp();
+      return;
+    }
 
     if (signupInProgressRef.current) {
       return;
@@ -694,30 +740,29 @@ const Signup = ({ onSuccess }) => {
                     <label className="input-label" style={{ textAlign: 'center', color: '#ffffff' }}>
                       Enter 6-Digit OTP
                     </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="••••••"
-                      maxLength={6}
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      className="form-input otp-input-field"
-                      style={{
-                        padding: '0.75rem',
-                        width: '100%',
-                        marginBottom: '1rem',
-                        border: '1px solid rgba(24, 24, 27, 0.22)',
-                        borderRadius: '10px',
-                        background: '#ffffff',
-                        color: '#18181b',
-                        fontFamily: "var(--cs-font-body, 'Inter', sans-serif)",
-                        textAlign: 'center',
-                        fontSize: '22px',
-                        fontWeight: '700',
-                        letterSpacing: '0.35rem',
-                      }}
-                      autoFocus
-                    />
+                    <div className="otp-input-shell">
+                      <div className="otp-digit-slots" aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, index) => (
+                          <span
+                            className={`otp-digit-slot${index === Math.min(otp.length, 5) ? ' is-active' : ''}`}
+                            key={index}
+                          >
+                            {otp[index] || ''}
+                          </span>
+                        ))}
+                      </div>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="••••••"
+                        maxLength={6}
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        className="otp-input-field"
+                        aria-label="Enter 6-digit OTP"
+                        autoFocus
+                      />
+                    </div>
                   </div>
 
                   <button type="submit" className="submit-btn" disabled={!otp.trim()}>

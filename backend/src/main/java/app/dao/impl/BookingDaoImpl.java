@@ -49,6 +49,15 @@ public class BookingDaoImpl implements BookingDao {
 
     @Value("${store.getProductForBooking}")
     private String getProductForBookingQuery;
+
+    @Value("${store.getBookingPaymentInfo}")
+    private String getStoreBookingPaymentInfoQuery;
+
+    @Value("${store.createVendorOrdersForBooking}")
+    private String createVendorOrdersForBookingQuery;
+
+    @Value("${store.saveDeliveryDetails}")
+    private String saveDeliveryDetailsQuery;
     
     @Value("${GET_BOOKING_BY_ID}")
     private String getBookingByIdQuery;
@@ -73,11 +82,20 @@ public class BookingDaoImpl implements BookingDao {
                     item.setProductId(
                             rs.getString("product_id"));
 
+                    item.setProductName(
+                            rs.getString("product_name"));
+
+                    item.setVendorId(
+                            rs.getString("vendor_id"));
+
                     item.setQuantity(
                             rs.getInt("quantity"));
 
                     item.setProductPrice(
                             rs.getBigDecimal("product_price"));
+
+                    item.setAvailableQuantity(
+                            rs.getInt("available_quantity"));
 
                     return item;
                 },
@@ -154,10 +172,14 @@ public class BookingDaoImpl implements BookingDao {
             String bookingId,
             String status) {
 
-        jdbcTemplate.update(
+        int updated = jdbcTemplate.update(
                 updateBookingStatusQuery,
                 status,
                 bookingId);
+        if (updated != 1) {
+            throw new IllegalStateException(
+                    "Store booking status could not be updated: " + bookingId);
+        }
     }
 
 
@@ -181,6 +203,9 @@ public class BookingDaoImpl implements BookingDao {
                     product.setProductName(
                             rs.getString("product_name"));
 
+                    product.setVendorId(
+                            rs.getString("vendor_id"));
+
                     product.setProductPrice(
                             rs.getBigDecimal("product_price"));
 
@@ -190,6 +215,59 @@ public class BookingDaoImpl implements BookingDao {
                     return product;
                 },
                 productId);
+    }
+
+    @Override
+    public Booking getStoreBookingById(String bookingId) {
+        List<Booking> bookings = jdbcTemplate.query(
+                getStoreBookingPaymentInfoQuery,
+                (rs, rowNum) -> {
+                    Booking booking = new Booking();
+                    booking.setBookingId(rs.getString("booking_id"));
+                    booking.setUserId(rs.getString("user_id"));
+                    booking.setTotalAmount(rs.getBigDecimal("total_amount"));
+                    booking.setBookingStatus(rs.getString("booking_status"));
+                    return booking;
+                },
+                bookingId);
+        return bookings.isEmpty() ? null : bookings.get(0);
+    }
+
+    @Override
+    public int createVendorOrdersForBooking(String bookingId) {
+        return jdbcTemplate.update(
+                createVendorOrdersForBookingQuery,
+                bookingId);
+    }
+
+    @Override
+    public void saveDeliveryDetails(
+            String bookingId,
+            String recipientName,
+            String phoneNumber,
+            String address,
+            String city,
+            String state,
+            String pincode,
+            String userId) {
+        int saved = jdbcTemplate.update(
+                saveDeliveryDetailsQuery,
+                "DEL-" + java.util.UUID.randomUUID()
+                        .toString().replace("-", "").substring(0, 12)
+                        .toUpperCase(java.util.Locale.ROOT),
+                bookingId,
+                recipientName,
+                phoneNumber,
+                address,
+                city,
+                state,
+                pincode,
+                "PENDING",
+                userId);
+        if (saved != 1) {
+            throw new IllegalStateException(
+                    "Store delivery details could not be saved");
+        }
     }
 	
 	

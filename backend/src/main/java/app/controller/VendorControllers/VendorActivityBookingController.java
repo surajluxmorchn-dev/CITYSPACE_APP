@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import app.dto.ActivityBookingRequest;
 
-import app.dto.ActivityBookingUserResponse;
+import app.dto.ActivityBookingVendorResponse;
 import app.service.ActivityBookingService;
 
 @RestController
@@ -29,7 +29,7 @@ public class VendorActivityBookingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ActivityBookingUserResponse>> getAllBookings() {
+    public ResponseEntity<List<ActivityBookingVendorResponse>> getAllBookings() {
 
         return ResponseEntity.ok(
                 activityBookingService.getAllBookings()
@@ -37,7 +37,7 @@ public class VendorActivityBookingController {
     }
 
     @GetMapping("/vendor/{vendorId}")
-    public ResponseEntity<List<ActivityBookingUserResponse>> getBookingsByVendor(
+    public ResponseEntity<List<ActivityBookingVendorResponse>> getBookingsByVendor(
             @PathVariable String vendorId) {
 
         if (vendorId == null || vendorId.isBlank()) {
@@ -50,7 +50,7 @@ public class VendorActivityBookingController {
     }
 
     @PostMapping("/search")
-    public ResponseEntity<List<ActivityBookingUserResponse>> searchBookings(
+    public ResponseEntity<List<ActivityBookingVendorResponse>> searchBookings(
             @RequestBody ActivityBookingRequest request) {
 
         if (request.getActivityId() == null
