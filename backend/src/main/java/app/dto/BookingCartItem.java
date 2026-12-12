@@ -9,6 +9,8 @@ public class BookingCartItem {
 
     private String productId;
     private String productName;
+    private String vendorId;
     private Integer quantity;
     private BigDecimal productPrice;
+    private Integer availableQuantity;
 }

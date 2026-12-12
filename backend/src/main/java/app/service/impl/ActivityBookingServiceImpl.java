@@ -33,7 +33,7 @@ public class ActivityBookingServiceImpl
     // GET ALL BOOKINGS
 
     @Override
-    public List<ActivityBookingUserResponse> getAllBookings() {
+    public List<ActivityBookingVendorResponse> getAllBookings() {
 
         return activityBookingDao.getAllBookings();
     }
@@ -41,7 +41,7 @@ public class ActivityBookingServiceImpl
     // GET BOOKINGS BY ACTIVITY ID
 
     @Override
-    public List<ActivityBookingUserResponse> getBookingsByActivityId(
+    public List<ActivityBookingVendorResponse> getBookingsByActivityId(
             String activityId) {
 
         return activityBookingDao.getBookingsByActivityId(activityId);
@@ -50,7 +50,7 @@ public class ActivityBookingServiceImpl
     // GET BOOKINGS BY VENDOR ID
 
     @Override
-    public List<ActivityBookingUserResponse> getBookingsByVendorId(
+    public List<ActivityBookingVendorResponse> getBookingsByVendorId(
             String vendorId) {
 
         return activityBookingDao.getBookingsByVendorId(vendorId);

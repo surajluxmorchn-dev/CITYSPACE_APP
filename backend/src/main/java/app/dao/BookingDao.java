@@ -30,6 +30,20 @@ public interface BookingDao {
     void updateBookingStatus(String bookingId, String status);
     
     DirectBookingProduct getProductForBooking(String productId);
+
+    Booking getStoreBookingById(String bookingId);
+
+    int createVendorOrdersForBooking(String bookingId);
+
+    void saveDeliveryDetails(
+            String bookingId,
+            String recipientName,
+            String phoneNumber,
+            String address,
+            String city,
+            String state,
+            String pincode,
+            String userId);
 	
 	Booking getBookingById(String bookingId);
 

@@ -259,6 +259,12 @@ public class SecurityConfig {
                     "/api/time-slots/**"
                 ).permitAll()
 
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/play/courts/list",
+                    "/api/play/time-slots/list"
+                ).permitAll()
+
                 // ======================================
                 // BANNERS AND GAMES
                 // ======================================

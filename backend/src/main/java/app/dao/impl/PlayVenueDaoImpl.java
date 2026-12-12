@@ -48,6 +48,8 @@ public class PlayVenueDaoImpl implements PlayVenueDao {
         List<PlayVenue> results = jdbcTemplate.query(
             getByIdQuery,
             new BeanPropertyRowMapper<>(PlayVenue.class),
+            id,
+            id,
             id
         );
 

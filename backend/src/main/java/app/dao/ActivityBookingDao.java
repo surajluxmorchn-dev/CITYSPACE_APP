@@ -4,17 +4,17 @@ package app.dao;
 import java.util.List;
 import java.util.Optional;
 
-import app.dto.ActivityBookingUserResponse;
+import app.dto.ActivityBookingVendorResponse;
 import app.entity.Booking;
 
 public interface ActivityBookingDao {
 
-    List<ActivityBookingUserResponse> getAllBookings();
+    List<ActivityBookingVendorResponse> getAllBookings();
 
-    List<ActivityBookingUserResponse> getBookingsByActivityId(
+    List<ActivityBookingVendorResponse> getBookingsByActivityId(
             String activityId);
 
-    List<ActivityBookingUserResponse> getBookingsByVendorId(
+    List<ActivityBookingVendorResponse> getBookingsByVendorId(
             String vendorId);
 
     int save(Booking booking);

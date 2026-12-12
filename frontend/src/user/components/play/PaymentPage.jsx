@@ -379,6 +379,7 @@ export default function PaymentPage() {
           state: billingState.trim(),
           bookingDetails: bookingDetailsSummary,
           bookingDate: bookingData?.bookingDateIso || bookingData?.bookingDate || experience?.date,
+          bookingTime: bookingData?.bookingTime || experience?.time,
           amount: totalAmount,
         });
         if (playRes && (playRes.bookingId || playRes.id)) {
@@ -547,17 +548,6 @@ export default function PaymentPage() {
       state: {
         paymentMethod: selectedMethod.label,
         booking: bookingPayload,
-      },
-    });
-  };
-
-  const handleBackToGuests = () => {
-    navigate("/guestcount", {
-      state: {
-        experience,
-        guests,
-        bookingDate: bookingData?.bookingDate || experience.date,
-        bookingTime: bookingData?.bookingTime || experience.time,
       },
     });
   };
@@ -1272,24 +1262,6 @@ export default function PaymentPage() {
 
           {/* Action Buttons */}
           <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              onClick={handleBackToGuests}
-              style={{
-                padding: "14px 28px",
-                borderRadius: "30px",
-                border: "1.5px solid rgba(24, 24, 27, 0.18)",
-                background: "#ffffff",
-                color: "#18181b",
-                fontSize: "14px",
-                fontWeight: 700,
-                cursor: "pointer",
-                transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-              }}
-            >
-              ← Back to Guests
-            </button>
-
             <button
               type="button"
               disabled={isProcessing}

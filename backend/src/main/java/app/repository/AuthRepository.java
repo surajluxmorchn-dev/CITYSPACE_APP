@@ -34,6 +34,9 @@ public class AuthRepository {
     @Value("${auth.updateOtp}")
     private String updateOtpQuery;
 
+    @Value("${auth.updatePendingRegistrationOtp}")
+    private String updatePendingRegistrationOtpQuery;
+
     @Value("${auth.verifyEmail}")
     private String verifyEmailQuery;
 
@@ -102,6 +105,15 @@ public class AuthRepository {
 
         return jdbcTemplate.update(
                 updateOtpQuery,
+                otp,
+                email
+        );
+    }
+
+    public int updatePendingRegistrationOtp(String email, String otp) {
+
+        return jdbcTemplate.update(
+                updatePendingRegistrationOtpQuery,
                 otp,
                 email
         );

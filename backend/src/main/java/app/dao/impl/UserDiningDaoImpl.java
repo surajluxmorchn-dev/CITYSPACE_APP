@@ -102,7 +102,7 @@ public class UserDiningDaoImpl implements UserDiningDao {
     @Value("${event.updateTableBookingStatus}")
     private String updateTableBookingStatusQuery;
 
-    @Value("${booking.getById}")
+    @Value("${booking.findByBookingId}")
     private String getBookingByIdQuery;
 
     @Value("${booking.getLatestId}")
