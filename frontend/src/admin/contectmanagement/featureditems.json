@@ -1,0 +1,20 @@
+{
+  "categories": [
+    { "id": "turfs", "label": "Turfs", "icon": "◉" },
+    { "id": "dining", "label": "Dining", "icon": "♜" },
+    { "id": "events", "label": "Events", "icon": "♙" },
+    { "id": "activities", "label": "Activities", "icon": "⚒" }
+  ],
+  "items": [],
+  "featured": {
+    "turfs": [],
+    "dining": [],
+    "events": [],
+    "activities": []
+  },
+  "settings": {
+    "itemsShown": 4,
+    "fillEmptySlots": true,
+    "previewMode": "App"
+  }
+}

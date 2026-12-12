@@ -1,0 +1,365 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.forgot-page {
+  min-height: 100vh;
+  width: 100%;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Main Layout */
+
+.fp-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: white;
+}
+
+/* Main Background */
+
+.fp-main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 68px 30px;
+  background: linear-gradient(
+    115deg,
+    #d0f6fa 0%,
+    #e9eeea 50%,
+    #ffded1 100%
+  );
+}
+
+/* Breadcrumb */
+
+.fp-breadcrumb {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  color: #7d898d;
+  font-size: 12px;
+  margin-bottom: 44px;
+}
+
+.breadcrumb-active {
+  color: #004b40;
+}
+
+/* Forgot Password Card */
+
+.fp-card {
+  width: 100%;
+  max-width: 500px;
+  padding: 38px 37px 40px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.015);
+}
+
+/* Back Button */
+
+.back-to-login {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: none;
+  color: #005747;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 25px;
+}
+
+.back-to-login:hover {
+  color: #00866d;
+}
+
+.back-arrow {
+  font-size: 23px;
+}
+
+/* Heading */
+
+.fp-heading h1 {
+  font-size: 31px;
+  font-weight: 700;
+  color: #101416;
+  margin-bottom: 8px;
+}
+
+.fp-heading p {
+  color: #647080;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.fp-demo-notice {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #f1dfae;
+  border-radius: 8px;
+  background: #fff9e9;
+  color: #76580d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Form */
+
+.fp-form {
+  margin-top: 27px;
+}
+
+.fp-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fp-input-group label {
+  font-size: 14px;
+  color: #151515;
+}
+
+.fp-input-group label span {
+  color: #e11b22;
+}
+
+.fp-input-wrapper {
+  height: 46px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd1d9;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: 0.2s ease;
+}
+
+.fp-input-wrapper:focus-within {
+  border-color: #00604d;
+  box-shadow: 0 0 0 3px rgba(0, 96, 77, 0.08);
+}
+
+.email-icon {
+  display: flex;
+  align-items: center;
+  padding-left: 17px;
+  color: #657181;
+}
+
+.fp-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 0 16px;
+  color: #151515;
+  font-size: 15px;
+  background: transparent;
+}
+
+.fp-input-wrapper input::placeholder {
+  color: #a1a8b0;
+}
+
+/* Send Reset Button */
+
+.send-reset-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  height: 43px;
+  width: 100%;
+  margin-top: 20px;
+  background: #005445;
+  color: white;
+  border: 1px solid #004536;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.send-reset-button:hover {
+  background: #00705a;
+  transform: translateY(-1px);
+}
+
+.send-reset-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.submit-arrow {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* Info Message */
+
+.fp-info-message {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 50px;
+  width: 100%;
+  padding: 12px 17px;
+  margin-top: 19px;
+  border-radius: 10px;
+  background: #e2faf3;
+  color: #24463e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.info-icon {
+  font-size: 20px;
+  color: #42c9aa;
+}
+
+/* Error and Success */
+
+.fp-error {
+  color: #d32f2f;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.fp-success-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #e4f8ec;
+  color: #176b3a;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.success-icon {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+/* Divider */
+
+.fp-divider {
+  height: 1px;
+  width: 100%;
+  background: #e1e5e9;
+  margin: 25px 0;
+}
+
+/* Contact Support */
+
+.fp-support {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #77818f;
+  font-size: 12px;
+}
+
+.support-icon {
+  font-size: 17px;
+  margin-right: 4px;
+}
+
+.fp-support button {
+  border: none;
+  background: none;
+  color: #005747;
+  text-decoration: underline;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fp-support button:hover {
+  color: #00866d;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .fp-main-content {
+    padding: 55px 20px;
+  }
+
+  .fp-card {
+    padding: 32px 25px;
+  }
+
+  .fp-heading h1 {
+    font-size: 28px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+  .fp-main-content {
+    padding: 72px 15px 30px;
+    min-height: calc(100vh - 100px);
+  }
+
+  .fp-breadcrumb {
+    margin-bottom: 25px;
+  }
+
+  .fp-card {
+    max-width: 100%;
+    padding: 28px 20px;
+    border-radius: 12px;
+  }
+
+  .fp-heading h1 {
+    font-size: 26px;
+  }
+
+  .fp-heading p {
+    font-size: 14px;
+  }
+
+  .fp-info-message {
+    font-size: 12px;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 380px) {
+  .fp-card {
+    padding: 23px 15px;
+  }
+
+  .fp-heading h1 {
+    font-size: 23px;
+  }
+
+  .fp-input-wrapper input {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+
+  .fp-support {
+    flex-wrap: wrap;
+  }
+}

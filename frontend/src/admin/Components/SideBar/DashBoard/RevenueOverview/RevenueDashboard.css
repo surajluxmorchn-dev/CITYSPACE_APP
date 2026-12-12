@@ -1,0 +1,361 @@
+.revenue-dashboard {
+  min-width: 0;
+  min-height: 100vh;
+  flex: 1;
+  overflow-x: hidden;
+  background: #f5faf0;
+  color: #102c20;
+}
+
+.revenue-main {
+  width: min(100%, 1500px);
+  margin: 0 auto;
+  padding: 22px;
+  animation: revenue-page-enter 260ms ease both;
+}
+
+.revenue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 4px 14px;
+}
+
+.revenue-heading h1 {
+  margin: 0 0 5px;
+  font-size: clamp(20px, 2.2vw, 27px);
+}
+
+.revenue-heading p {
+  margin: 0;
+  color: #647c56;
+  font-size: 11px;
+}
+
+.revenue-period-filter {
+  display: flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid #226e23;
+  border-radius: 24px;
+  background: #157b0d;
+}
+
+.revenue-period-filter button {
+  min-width: 72px;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  color: #d7edcf;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.revenue-period-filter button.selected {
+  border-radius: 24px;
+  background: #79cc6c;
+  color: #173d1b;
+  font-weight: 700;
+}
+
+.revenue-card {
+  position: relative;
+  overflow: hidden;
+  padding: 13px 15px 10px;
+  border: 1px solid #526050;
+  border-radius: 17px;
+  background: #f5faf0;
+}
+
+.revenue-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.revenue-header h3 {
+  margin: 0 0 3px;
+  font-size: 13px;
+}
+
+.revenue-header strong {
+  font-size: clamp(19px, 2.2vw, 25px);
+}
+
+.revenue-growth {
+  padding: 5px 10px;
+  border-radius: 15px;
+  background: #17790e;
+  color: #fff;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.revenue-chart-area {
+  position: relative;
+  height: 220px;
+  margin-top: 12px;
+}
+
+.revenue-grid-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.revenue-grid-lines span {
+  width: 100%;
+  border-top: 1px solid #c4c9c0;
+}
+
+.revenue-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 7px;
+  padding: 0 5%;
+}
+
+.revenue-bar-column {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  max-width: 30px;
+  flex: 1;
+  align-items: flex-end;
+}
+
+.revenue-bar {
+  display: block;
+  width: 100%;
+  border: 1px solid #315c39;
+  border-radius: 6px 6px 0 0;
+  background: #a0db94;
+  transform-origin: bottom;
+  animation: revenue-bar-enter 560ms cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--bar-index, 0) * 30ms);
+  transition: height .35s ease, background .2s ease;
+}
+
+.revenue-bar:hover {
+  background: #61c957;
+  animation: revenue-bar-hover 260ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.revenue-average {
+  position: absolute;
+  z-index: 1;
+  top: 33%;
+  right: 5px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: #f5faf0d9;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.revenue-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.revenue-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.revenue-summary-card,
+.revenue-bottom-card {
+  min-width: 0;
+  border: 1px solid #526050;
+  border-radius: 14px;
+  background: #e7f8e1;
+}
+
+.revenue-summary-card {
+  padding: 12px;
+}
+
+.revenue-summary-card h3 {
+  margin: 0;
+  font-size: 11px;
+}
+
+.revenue-summary-card strong {
+  display: block;
+  margin: 8px 0 3px;
+  font-size: clamp(15px, 1.6vw, 20px);
+}
+
+.revenue-summary-card p {
+  margin: 0;
+  color: #47654a;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.revenue-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.revenue-bottom-card {
+  padding: 13px;
+}
+
+.revenue-bottom-card h3 {
+  margin: 0 0 16px;
+  font-size: 12px;
+}
+
+.revenue-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.revenue-progress-row {
+  display: grid;
+  grid-template-columns: minmax(65px, 80px) minmax(35px, 1fr) max-content;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+}
+
+.revenue-progress-row > span,
+.revenue-progress-row small {
+  white-space: nowrap;
+}
+
+.revenue-progress-track {
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid #75b96c;
+  border-radius: 15px;
+  background: #c5eebc;
+}
+
+.revenue-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #72d45e;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: revenue-progress-enter 520ms cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--chart-index, 0) * 70ms);
+  transition: width .4s ease;
+}
+
+.monthly-chart {
+  display: flex;
+  height: 130px;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 7px;
+}
+
+.month-column {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.month-column small {
+  font-size: 7px;
+  white-space: nowrap;
+}
+
+.month-bar {
+  display: block;
+  width: 100%;
+  max-width: 35px;
+  border: 1px solid #315c39;
+  border-radius: 6px 6px 0 0;
+  background: #a0db94;
+  transform-origin: bottom;
+  animation: revenue-bar-enter 520ms cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--bar-index, 0) * 45ms);
+}
+
+.month-bar:hover {
+  background: #61c957;
+  animation: revenue-bar-hover 260ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.month-column > span:last-child {
+  font-size: 8px;
+}
+
+@keyframes revenue-page-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes revenue-bar-enter {
+  from { opacity: .35; transform: scaleY(.08); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes revenue-bar-hover {
+  0% { transform: scaleY(1); }
+  65% { transform: scaleY(1.14); }
+  100% { transform: scaleY(1.08); }
+}
+
+@keyframes revenue-progress-enter {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (max-width: 1000px) {
+  .revenue-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .revenue-bottom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monthly-card { grid-column: span 2; }
+}
+
+@media (max-width: 600px) {
+  .revenue-main { padding: 16px 10px 24px; }
+  .revenue-heading { align-items: flex-start; flex-direction: column; }
+  .revenue-period-filter { width: 100%; }
+  .revenue-period-filter button { min-width: 0; flex: 1; }
+  .revenue-header { flex-direction: column; }
+  .revenue-growth { align-self: flex-start; }
+  .revenue-chart-area { height: 180px; }
+  .revenue-bars { gap: 3px; padding: 0 2%; }
+  .revenue-bar-column { max-width: 18px; }
+  .revenue-summary-grid { gap: 8px; }
+  .revenue-summary-card { padding: 9px; }
+  .revenue-summary-card strong { font-size: 15px; }
+  .revenue-bottom-grid { grid-template-columns: 1fr; gap: 10px; }
+  .monthly-card { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revenue-dashboard *,
+  .revenue-dashboard *::before,
+  .revenue-dashboard *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

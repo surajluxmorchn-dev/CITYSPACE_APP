@@ -1,0 +1,313 @@
+/* CONFIRMED BOOKING - MAIN PAGE */
+.confirmed-booking-page {
+  width: 100%;
+  padding: 14px 20px;
+  background: #ffffff;
+  color: #292929;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* Heading */
+.confirmed-booking-heading {
+  margin-bottom: 14px;
+}
+
+.confirmed-booking-heading h1 {
+  margin: 0 0 5px;
+  color: #292929;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.confirmed-booking-heading p {
+  margin: 0;
+  color: #858585;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Summary Cards */
+.confirmed-booking-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 0 5px 18px;
+}
+
+.confirmed-booking-card {
+  min-height: 110px;
+  padding: 10px;
+  background: #f7f7f6;
+  border: 1px solid #e3e3e3;
+  box-sizing: border-box;
+}
+
+.confirmed-booking-card h4 {
+  margin: 0 0 13px;
+  color: #666d6b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.confirmed-booking-card h2 {
+  margin: 0 0 10px;
+  color: #292929;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Growth Indicator */
+.confirmed-booking-growth {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.growth-arrow {
+  color: #39d94b;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.growth-value {
+  color: #299d58;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.growth-label {
+  margin-left: 4px;
+  color: #6e7772;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Search and Filters */
+.confirmed-booking-filters {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+  margin: 0 5px 17px;
+}
+
+.confirmed-booking-filters input,
+.confirmed-booking-filters select {
+  width: 100%;
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid #dedede;
+  background: #f8f8f7;
+  color: #626967;
+  font-size: 11px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.confirmed-booking-filters input {
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.confirmed-booking-filters input::placeholder {
+  color: #858585;
+}
+
+.confirmed-booking-filters input:focus,
+.confirmed-booking-filters select:focus {
+  border-color: #a8a8a8;
+}
+
+.confirmed-booking-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.confirmed-booking-filter-group label {
+  color: #626967;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Confirmed Filter */
+.confirmed-booking-filter-group select {
+  font-weight: 500;
+}
+
+.confirmed-booking-filter-group:nth-child(3) select {
+  color: #43a77b;
+}
+
+/* Table Container */
+.confirmed-booking-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Table */
+.confirmed-booking-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.confirmed-booking-table th {
+  padding: 9px 8px;
+  color: #171717;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.confirmed-booking-table td {
+  padding: 15px 8px;
+  color: #777777;
+  font-size: 11px;
+  line-height: 1.4;
+  vertical-align: top;
+}
+
+/* Booking ID */
+.confirmed-booking-id {
+  color: #284b73 !important;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Booking Type */
+.confirmed-booking-type {
+  display: inline-block;
+  max-width: 90px;
+  font-size: 11px;
+}
+
+.confirmed-booking-type.events {
+  color: #80618b;
+}
+
+.confirmed-booking-type.tickets {
+  color: #35577f;
+}
+
+.confirmed-booking-type.vendor {
+  color: #b29b35;
+}
+
+.confirmed-booking-type.service {
+  color: #42a98a;
+}
+
+/* Event Name */
+.confirmed-booking-event {
+  color: #202020 !important;
+}
+
+/* Date and Time */
+.confirmed-booking-time {
+  margin-top: 2px;
+  color: #858585;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Confirmed Status */
+.confirmed-booking-status {
+  color: #45a77f;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Empty State */
+.confirmed-booking-empty {
+  padding: 30px !important;
+  color: #999999 !important;
+  text-align: center !important;
+}
+
+/* Pagination */
+.confirmed-booking-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: #777777;
+  font-size: 11px;
+}
+
+.confirmed-booking-pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirmed-booking-pagination-buttons button {
+  padding: 6px 12px;
+  border: 1px solid #dedede;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #555555;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.confirmed-booking-pagination-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .confirmed-booking-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .confirmed-booking-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .confirmed-booking-page {
+    padding: 12px;
+  }
+
+  .confirmed-booking-heading h1 {
+    font-size: 23px;
+  }
+
+  .confirmed-booking-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .confirmed-booking-card {
+    padding: 9px;
+  }
+
+  .confirmed-booking-growth {
+    flex-wrap: wrap;
+  }
+
+  .confirmed-booking-filters {
+    grid-template-columns: 1fr;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .confirmed-booking-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,11 @@
+package app.util;
+
+public enum BlockReason {
+    POLICY_VIOLATION,
+    CUSTOMER_COMPLAINTS,
+    EXPIRED_DOCUMENTS,
+    FRAUDULENT_ACTIVITY,
+    PAYMENTS_DISPUTE,
+    UNDER_INVESTIGATION,
+    OTHER
+}

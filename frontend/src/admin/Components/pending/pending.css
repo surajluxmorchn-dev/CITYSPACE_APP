@@ -1,0 +1,281 @@
+/* PENDING - MAIN PAGE */
+.pending-page {
+  text-align: left;
+  line-height: 1.4;
+  letter-spacing: normal;
+  width: 100%;
+  padding: 20px 14px;
+  background: #ffffff;
+  color: #292929;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* Heading */
+.pending-heading {
+  margin-bottom: 28px;
+}
+
+.pending-heading h1 {
+  margin: 0 0 4px;
+  color: #292929;
+  font-size: 34px;
+  letter-spacing: -1px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.pending-heading p {
+  margin: 0;
+  color: #858585;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Summary Cards */
+.pending-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 915px;
+  margin-bottom: 7px;
+}
+
+.pending-card {
+  min-height: 108px;
+  padding: 9px;
+  background: #f7f7f6;
+  border: 1px solid #e3e3e3;
+  box-sizing: border-box;
+}
+
+.pending-card h4 {
+  margin: 0 0 12px;
+  color: #666d6b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pending-card h2 {
+  margin: 0 0 12px;
+  color: #292929;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.pending-card p {
+  margin: 0;
+  color: #858585;
+  font-size: 13px;
+}
+
+/* Search and Filters */
+.pending-filters {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  max-width: 750px;
+  gap: 13px;
+  align-items: end;
+  margin-bottom: 17px;
+}
+
+.pending-filters input,
+.pending-filters select {
+  width: 100%;
+  height: 33px;
+  padding: 0 10px;
+  border: 1px solid #dedede;
+  background: #f8f8f7;
+  color: #626967;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.pending-filters input {
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.pending-filters input::placeholder {
+  color: #858585;
+}
+
+.pending-filters input:focus,
+.pending-filters select:focus {
+  border-color: #a8a8a8;
+}
+
+.pending-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pending-filter-group label {
+  color: #626967;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Table Container */
+.pending-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Table */
+.pending-table {
+  width: 100%;
+  min-width: 850px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pending-table th {
+  padding: 9px 8px;
+  color: #171717;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.pending-table td {
+  padding: 12px 8px;
+  color: #777777;
+  font-size: 13px;
+  line-height: 1.4;
+  vertical-align: top;
+}
+
+/* Booking ID */
+.pending-booking-id {
+  color: #284b73 !important;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Event Name */
+.pending-event-name {
+  color: #202020;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.pending-event-details {
+  margin-top: 3px;
+  color: #858585;
+  font-size: 13px;
+}
+
+/* Booking Type */
+.pending-type {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.pending-type.events {
+  color: #9c32be;
+}
+
+.pending-type.tickets {
+  color: #3655ad;
+}
+
+.pending-type.vendor {
+  color: #ac7806;
+}
+
+.pending-type.service {
+  color: #177957;
+}
+
+/* Pending Status */
+.pending-status {
+  display: inline-block;
+  max-width: 120px;
+  color: #b49a3c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Empty State */
+.pending-empty {
+  padding: 30px !important;
+  color: #999999 !important;
+  text-align: center !important;
+}
+
+/* Pagination */
+.pending-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: #777777;
+  font-size: 13px;
+}
+
+.pending-pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pending-pagination-buttons button {
+  padding: 6px 12px;
+  border: 1px solid #dedede;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #555555;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pending-pagination-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Tablet */
+@media (max-width: 760px) {
+  .pending-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pending-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .pending-page {
+    padding: 12px;
+  }
+
+  .pending-heading h1 {
+    font-size: 23px;
+  }
+
+  .pending-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .pending-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .pending-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.pending-table th:nth-child(4) { width: 10%; }
+.pending-table th:nth-child(6) { width: 14%; }
+.pending-table td { overflow-wrap: anywhere; }
