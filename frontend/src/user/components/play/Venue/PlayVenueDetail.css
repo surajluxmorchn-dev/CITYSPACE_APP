@@ -3506,9 +3506,15 @@
   outline: none;
 }
 
-.play-slot-pill:hover:not(.selected) {
+.play-slot-pill:hover:not(.selected):not(:disabled) {
   border-color: #2563eb;
   background: rgba(37, 99, 235, 0.04);
+}
+
+.play-slot-pill.expired,
+.play-slot-pill:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .play-slot-pill.selected {

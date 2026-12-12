@@ -114,6 +114,46 @@ const formatHHMMTo12Hr = (hhmm) => {
   return `${String(hour12).padStart(2, "0")}:${mm} ${period}`;
 };
 
+const parseSlotStartMinutes = (startTime) => {
+  if (typeof startTime === "number" && Number.isFinite(startTime)) {
+    return ((Math.round(startTime * 60) % 1440) + 1440) % 1440;
+  }
+
+  const match = String(startTime || "")
+    .trim()
+    .match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
+  if (!match) return null;
+
+  let hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const period = match[3]?.toUpperCase();
+  if (minute > 59) return null;
+
+  if (period) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (period === "PM" ? 12 : 0);
+  } else if (hour > 23) {
+    return null;
+  }
+
+  return hour * 60 + minute;
+};
+
+const isSlotStartPast = (startTime, dateISO, nowMs = Date.now()) => {
+  const dateMatch = String(dateISO || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const startMinutes = parseSlotStartMinutes(startTime);
+  if (!dateMatch || startMinutes == null) return false;
+
+  const startAt = new Date(
+    Number(dateMatch[1]),
+    Number(dateMatch[2]) - 1,
+    Number(dateMatch[3]),
+    Math.floor(startMinutes / 60),
+    startMinutes % 60
+  );
+  return startAt.getTime() <= nowMs;
+};
+
 const computeSlotDurationHours = (startHHMM, endHHMM) => {
   const s = String(startHHMM || "").match(/^(\d{1,2}):(\d{2})/);
   const e = String(endHHMM || "").match(/^(\d{1,2}):(\d{2})/);
@@ -297,6 +337,7 @@ export default function PlayVenueDetail() {
   const [activeSlotPeriod, setActiveSlotPeriod] = useState("noon"); // Default "noon" matching reference image
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [selectedCourtId, setSelectedCourtId] = useState(null);
+  const [currentTimeMs, setCurrentTimeMs] = useState(() => Date.now());
   const hasAutoSelectedVendorDateRef = useRef(false);
 
   // Month Calendar view state
@@ -384,7 +425,7 @@ export default function PlayVenueDetail() {
 
   // Slot toggle handler
   const handleToggleSlot = (slot) => {
-    if (slot.isBooked) return;
+    if (slot.isBooked || isSlotStartPast(slot.startHour, selectedDateISO)) return;
     if (selectedStartHour === slot.startHour) {
       setSelectedStartHour(null);
       setSelectedSlotText("");
@@ -470,6 +511,12 @@ export default function PlayVenueDetail() {
   const selectedSlot =
     selectedSlotText ||
     (selectedStartHour !== null ? formatSlotRange(selectedStartHour, durationHours) : "");
+  const hasSelectedSlotPassed = (nowMs) =>
+    Boolean(selectedVendorSlot && selectedDateISO &&
+      isSlotStartPast(selectedVendorSlot.startTime, selectedDateISO, nowMs)) ||
+    Boolean(selectedStartHour !== null && selectedDateISO &&
+      isSlotStartPast(selectedStartHour, selectedDateISO, nowMs));
+  const selectedSlotIsPast = hasSelectedSlotPassed(currentTimeMs);
 
   // Price calculations based on duration, selected date/hour (weekend/peak), and selected vendor slot
   const basePriceNum = Number(selectedCourt?.pricePerHour || venue?.priceNum || 800);
@@ -486,6 +533,11 @@ export default function PlayVenueDetail() {
     selectedVendorSlot?.price != null && Number(selectedVendorSlot.price) > 0
       ? Number(selectedVendorSlot.price)
       : getCourtEffectiveHourlyPrice(selectedStartHour) * durationHours;
+
+  useEffect(() => {
+    const timerId = setInterval(() => setCurrentTimeMs(Date.now()), 10000);
+    return () => clearInterval(timerId);
+  }, []);
 
   // Fetch venue and live reviews from backend via Axios
   useEffect(() => {
@@ -577,6 +629,14 @@ export default function PlayVenueDetail() {
     return () => window.removeEventListener("keydown", handleLightboxKeys);
   }, [isFullscreenModalOpen]);
 
+  const singleImage = useMemo(() => {
+    if (Array.isArray(venue?.images) && venue.images.length > 0) {
+      return venue.images[activePhotoIdx] || venue.images[0];
+    }
+    if (venue?.image && typeof venue.image === "string") return venue.image;
+    return "";
+  }, [venue?.image, venue?.images, activePhotoIdx]);
+
   if (loading) {
     return (
       <div className="venue-detail-root">
@@ -616,14 +676,6 @@ export default function PlayVenueDetail() {
   const sportKey = venue.sport || "default";
   const defaultList = SPORT_FALLBACK_IMAGES[sportKey] || SPORT_FALLBACK_IMAGES.default;
 
-  const singleImage = useMemo(() => {
-    if (Array.isArray(venue.images) && venue.images.length > 0) {
-      return venue.images[activePhotoIdx] || venue.images[0];
-    }
-    if (venue.image && typeof venue.image === "string") return venue.image;
-    return "";
-  }, [venue.image, venue.images, activePhotoIdx]);
-
   const displayTags =
     Array.isArray(venue.tags) && venue.tags.length > 0
       ? venue.tags
@@ -631,6 +683,11 @@ export default function PlayVenueDetail() {
 
   // Proceed to Play payment/checkout with selected court, date, duration, slot, and price
   const handleProceedBooking = () => {
+    if (hasSelectedSlotPassed(Date.now())) {
+      setToastMessage("This slot has already started. Please select a future slot.");
+      setTimeout(() => setToastMessage(""), 3500);
+      return;
+    }
     if (!selectedSlot) {
       setToastMessage("Please select an available time slot to proceed.");
       setTimeout(() => setToastMessage(""), 3500);
@@ -1016,6 +1073,8 @@ export default function PlayVenueDetail() {
                     {vendorSlotsForSelection.map((slot) => {
                       const label = `${formatHHMMTo12Hr(slot.startTime)} - ${formatHHMMTo12Hr(slot.endTime)}`;
                       const isBooked = String(slot.availability || "").toLowerCase() !== "available";
+                      const isExpired = isSlotStartPast(slot.startTime, selectedDateISO, currentTimeMs);
+                      const isUnavailable = isBooked || isExpired;
                       const isSelected =
                         selectedVendorSlot?.slotId != null
                           ? selectedVendorSlot.slotId === slot.slotId
@@ -1024,10 +1083,10 @@ export default function PlayVenueDetail() {
                         <button
                           key={slot.slotId}
                           type="button"
-                          disabled={isBooked}
-                          className={`play-vendor-slot-btn ${isSelected ? "selected" : ""} ${isBooked ? "booked" : ""}`}
+                          disabled={isUnavailable}
+                          className={`play-vendor-slot-btn ${isSelected ? "selected" : ""} ${isUnavailable ? "booked" : ""}`}
                           onClick={() => {
-                            if (isBooked) return;
+                            if (isUnavailable) return;
                             if (isSelected) {
                               setSelectedSlotText("");
                               setSelectedStartHour(null);
@@ -1043,7 +1102,9 @@ export default function PlayVenueDetail() {
                         >
                           <span className="play-vendor-slot-time">{label}</span>
                           <span className="play-vendor-slot-price">
-                            {isBooked
+                            {isExpired
+                              ? "Closed"
+                              : isBooked
                               ? slot.availability
                               : `₹${slot.price != null && Number(slot.price) > 0 ? slot.price : getCourtEffectiveHourlyPrice(String(slot.startTime || "0").split(":")[0])}`}
                           </span>
@@ -1146,14 +1207,16 @@ export default function PlayVenueDetail() {
                       }
                       const slot = group.slots[0];
                       const isSelected = selectedStartHour === slot.startHour;
+                      const isExpired = isSlotStartPast(slot.startHour, selectedDateISO, currentTimeMs);
                       return (
                         <button
                           key={slot.id}
                           type="button"
-                          className={`play-slot-pill ${isSelected ? "selected" : ""}`}
+                          disabled={isExpired}
+                          className={`play-slot-pill ${isSelected ? "selected" : ""} ${isExpired ? "expired" : ""}`}
                           style={{ gridColumn: `span 1` }}
                           onClick={() => handleToggleSlot(slot)}
-                          title={`${slot.label} • Click to select`}
+                          title={isExpired ? "This slot has closed" : `${slot.label} • Click to select`}
                           aria-pressed={isSelected}
                         >
                           <span className="slot-pill-divider" />
@@ -1190,14 +1253,16 @@ export default function PlayVenueDetail() {
                       }
                       const slot = group.slots[0];
                       const isSelected = selectedStartHour === slot.startHour;
+                      const isExpired = isSlotStartPast(slot.startHour, selectedDateISO, currentTimeMs);
                       return (
                         <button
                           key={slot.id}
                           type="button"
-                          className={`play-slot-pill ${isSelected ? "selected" : ""}`}
+                          disabled={isExpired}
+                          className={`play-slot-pill ${isSelected ? "selected" : ""} ${isExpired ? "expired" : ""}`}
                           style={{ gridColumn: `span 1` }}
                           onClick={() => handleToggleSlot(slot)}
-                          title={`${slot.label} • Click to select`}
+                          title={isExpired ? "This slot has closed" : `${slot.label} • Click to select`}
                           aria-pressed={isSelected}
                         >
                           <span className="slot-pill-divider" />
@@ -1244,11 +1309,11 @@ export default function PlayVenueDetail() {
 
               <button
                 type="button"
-                className={`play-ui-confirm-btn ${!selectedSlot ? "disabled" : ""}`}
-                disabled={!selectedSlot}
+                className={`play-ui-confirm-btn ${!selectedSlot || selectedSlotIsPast ? "disabled" : ""}`}
+                disabled={!selectedSlot || selectedSlotIsPast}
                 onClick={handleProceedBooking}
               >
-                {selectedSlot ? (
+                {selectedSlot && !selectedSlotIsPast ? (
                   <>Book Slot for {selectedDate.dayName}, {selectedDate.dateNum} {selectedDate.monthName} (₹{totalPrice.toLocaleString("en-IN")}) →</>
                 ) : (
                   <>Select a Time Slot to Book</>

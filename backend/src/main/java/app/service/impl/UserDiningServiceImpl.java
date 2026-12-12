@@ -508,17 +508,7 @@ public class UserDiningServiceImpl implements UserDiningService {
                 request.getZoneName()
         );
 
-        // 13. Update booking status.
-        booking.setBookingStatus("CONFIRMED");
-
-        userDao.updateBookingStatus(
-                bookingId,
-                "CONFIRMED",
-                user.getRole(),
-                LocalDateTime.now()
-        );
-
-        // 14. Return response.
+        // 13. Return the pending booking; payment verification confirms it.
         return diningBookingResponseMapper.map(
                 booking,
                 slot,
@@ -625,7 +615,8 @@ public class UserDiningServiceImpl implements UserDiningService {
             String eventId,
             String bookingDate,
             String zoneName,
-            int numberOfGuests) {
+            int numberOfGuests,
+            String slotId) {
 
         // 1. Validate guest count.
         diningBookingValidator.validateGuestCount(
@@ -661,6 +652,8 @@ public class UserDiningServiceImpl implements UserDiningService {
                 userDao.getActiveSlots(event.getVendorId());
 
         List<AvailableSlotResponse> slotResponses =
+                new ArrayList<>();
+        List<AvailableTable> selectedSlotTables =
                 new ArrayList<>();
 
         // 6. Prepare date and time.
@@ -735,6 +728,9 @@ public class UserDiningServiceImpl implements UserDiningService {
                                                     expandedSlotId,
                                                     zoneName
                                             );
+                            if (expandedSlotId.equals(slotId)) {
+                                selectedSlotTables = tables;
+                            }
 
                             int availableTables =
                                     countSuitableTables(
@@ -786,6 +782,9 @@ public class UserDiningServiceImpl implements UserDiningService {
                                         slot.getSlotId(),
                                         zoneName
                                 );
+                if (slot.getSlotId().equals(slotId)) {
+                    selectedSlotTables = tables;
+                }
 
                 int availableTables = countSuitableTables(
                         tables,
@@ -817,6 +816,10 @@ public class UserDiningServiceImpl implements UserDiningService {
         response.setEventId(eventId);
         response.setBookingDate(bookingDate);
         response.setNumberOfGuests(numberOfGuests);
+        response.setSeatingAreas(
+                userDao.getSeatingZonesByVendor(event.getVendorId())
+        );
+        response.setTables(selectedSlotTables);
         response.setTimeSlots(slotResponses);
 
         return response;

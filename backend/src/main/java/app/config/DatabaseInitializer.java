@@ -162,7 +162,11 @@ public class DatabaseInitializer implements ApplicationRunner {
             "CREATE TABLE IF NOT EXISTS play_bookings (" +
             "booking_id VARCHAR(64) PRIMARY KEY, " +
             "vendor_id VARCHAR(50) NOT NULL, " +
+            "user_id VARCHAR(255), " +
             "customer_name VARCHAR(150), " +
+            "mobile_number VARCHAR(20), " +
+            "email VARCHAR(255), " +
+            "state VARCHAR(100), " +
             "booking_details VARCHAR(500), " +
             "booking_date DATETIME, " +
             "amount DECIMAL(12,2) DEFAULT 0.00, " +
@@ -177,6 +181,43 @@ public class DatabaseInitializer implements ApplicationRunner {
                 System.err.println("Note on play table initialization: " + ex.getMessage());
             }
         }
+        addColumnIfMissing("play_bookings", "user_id", "VARCHAR(255)");
+        addColumnIfMissing("play_bookings", "mobile_number", "VARCHAR(20)");
+        addColumnIfMissing("play_bookings", "email", "VARCHAR(255)");
+        addColumnIfMissing("play_bookings", "state", "VARCHAR(100)");
+
+        jdbcTemplate.execute(
+            "CREATE TABLE IF NOT EXISTS payment (" +
+            "payment_id VARCHAR(64) PRIMARY KEY, " +
+            "booking_id VARCHAR(64) NOT NULL, " +
+            "user_id VARCHAR(255), " +
+            "razorpay_order_id VARCHAR(100), " +
+            "razorpay_payment_id VARCHAR(100), " +
+            "booking_amount DECIMAL(12,2) DEFAULT 0.00, " +
+            "gst_percentage DECIMAL(7,4) DEFAULT 0.00, " +
+            "gst_amount DECIMAL(12,2) DEFAULT 0.00, " +
+            "convenience_fee DECIMAL(12,2) DEFAULT 0.00, " +
+            "total_amount DECIMAL(12,2) DEFAULT 0.00, " +
+            "amount DECIMAL(12,2) DEFAULT 0.00, " +
+            "currency VARCHAR(10) DEFAULT 'INR', " +
+            "payment_method VARCHAR(50), " +
+            "payment_type VARCHAR(50), " +
+            "payment_status VARCHAR(50) DEFAULT 'PENDING', " +
+            "transaction_id VARCHAR(255), " +
+            "payment_date DATETIME, " +
+            "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
+            "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
+            "INDEX idx_payment_booking_created (booking_id, created_at), " +
+            "INDEX idx_payment_razorpay_order (razorpay_order_id))"
+        );
+        addColumnIfMissing("payment", "user_id", "VARCHAR(255)");
+        addColumnIfMissing("payment", "razorpay_order_id", "VARCHAR(100)");
+        addColumnIfMissing("payment", "razorpay_payment_id", "VARCHAR(100)");
+        addColumnIfMissing("payment", "amount", "DECIMAL(12,2) DEFAULT 0.00");
+        addColumnIfMissing("payment", "currency", "VARCHAR(10) DEFAULT 'INR'");
+        addColumnIfMissing("payment", "payment_type", "VARCHAR(50)");
+        addColumnIfMissing("payment", "created_at", "TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP");
+        addColumnIfMissing("payment", "updated_at", "TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP");
 
         // STORE MODULE TABLES
         String[] storeTableDdls = {

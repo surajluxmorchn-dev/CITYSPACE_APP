@@ -9,12 +9,12 @@ import app.dto.ActivityBookingVendorResponse;
 
 public interface ActivityBookingService {
 
-    List<ActivityBookingUserResponse> getAllBookings();
+    List<ActivityBookingVendorResponse> getAllBookings();
 
-    List<ActivityBookingUserResponse> getBookingsByActivityId(
+    List<ActivityBookingVendorResponse> getBookingsByActivityId(
             String activityId);
 
-    List<ActivityBookingUserResponse> getBookingsByVendorId(
+    List<ActivityBookingVendorResponse> getBookingsByVendorId(
             String vendorId);
 
     List<ActivityBookingUserResponse> getBookingsByUserId(String userId);

@@ -27,6 +27,7 @@ import com.razorpay.RazorpayException;
 import com.razorpay.Utils;
 
 import app.dao.ActivityDao;
+import app.dao.BookingDao;
 import app.dao.PlayBookingDao;
 import app.dao.UserDiningDao;
 import app.dao.UserPaymentDao;
@@ -55,6 +56,9 @@ public class UserPaymentServiceImpl implements UserPaymentService {
 
     @Autowired
     private UserPaymentDao userPaymentDao;
+
+    @Autowired
+    private BookingDao bookingDao;
 
     @Autowired
     private UserDiningDao userDiningDao;
@@ -146,6 +150,7 @@ public class UserPaymentServiceImpl implements UserPaymentService {
 
         Booking booking = userDiningDao.getBooking(bookingId);
         PlayBookingResponse playBooking = null;
+        Booking storeBooking = null;
         String category;
         BigDecimal amount;
 
@@ -177,21 +182,39 @@ public class UserPaymentServiceImpl implements UserPaymentService {
                     : booking.getTotalAmount();
         } else {
             playBooking = playBookingDao.findByBookingId(bookingId)
-                    .orElseThrow(() -> new BookingNotFoundException(
-                            "Booking not found: " + bookingId));
+                    .orElse(null);
+            if (playBooking != null) {
+                if (!Objects.equals(playBooking.getUserId(), userId)) {
+                    throw new PaymentOwnershipException(
+                            "This booking does not belong to the user");
+                }
 
-            if (!Objects.equals(playBooking.getUserId(), userId)) {
-                throw new PaymentOwnershipException(
-                        "This booking does not belong to the user");
+                if (!"PENDING".equalsIgnoreCase(playBooking.getStatus())) {
+                    throw new PaymentNotPendingException(
+                            "Only PENDING bookings can create a payment order");
+                }
+
+                category = "PLAY";
+                amount = playBooking.getAmount();
+            } else {
+                storeBooking = bookingDao.getStoreBookingById(bookingId);
+                if (storeBooking == null) {
+                    throw new BookingNotFoundException(
+                            "Booking not found: " + bookingId);
+                }
+                if (!Objects.equals(storeBooking.getUserId(), userId)) {
+                    throw new PaymentOwnershipException(
+                            "This booking does not belong to the user");
+                }
+                if (!"PENDING".equalsIgnoreCase(
+                        storeBooking.getBookingStatus())) {
+                    throw new PaymentNotPendingException(
+                            "Only PENDING bookings can create a payment order");
+                }
+
+                category = "STORE";
+                amount = storeBooking.getTotalAmount();
             }
-
-            if (!"PENDING".equalsIgnoreCase(playBooking.getStatus())) {
-                throw new PaymentNotPendingException(
-                        "Only PENDING bookings can create a payment order");
-            }
-
-            category = "PLAY";
-            amount = playBooking.getAmount();
         }
 
     // 6. Validate amount
@@ -258,6 +281,7 @@ public class UserPaymentServiceImpl implements UserPaymentService {
         // 12. Prepare response
         PaymentResponse response = new PaymentResponse();
 
+        response.setPaymentId(paymentId);
         response.setBookingId(bookingId);
         response.setRazorpayOrderId(razorpayOrderId);
         response.setRazorpayKeyId(razorpayKeyId);
@@ -379,18 +403,25 @@ public class UserPaymentServiceImpl implements UserPaymentService {
             PlayBookingResponse playBooking = booking == null
                     ? playBookingDao.findByBookingId(payment.getBookingId()).orElse(null)
                     : null;
+            Booking storeBooking = booking == null && playBooking == null
+                    ? bookingDao.getStoreBookingById(payment.getBookingId())
+                    : null;
 
-            if (booking == null && playBooking == null) {
+            if (booking == null && playBooking == null && storeBooking == null) {
                 throw new BookingNotFoundException(
                         "Booking not found: " + payment.getBookingId());
             }
 
             String bookingUserId = booking != null
                     ? booking.getUserId()
-                    : playBooking.getUserId();
+                    : playBooking != null
+                            ? playBooking.getUserId()
+                            : storeBooking.getUserId();
             String bookingStatus = booking != null
                     ? booking.getBookingStatus()
-                    : playBooking.getStatus();
+                    : playBooking != null
+                            ? playBooking.getStatus()
+                            : storeBooking.getBookingStatus();
 
             if (!Objects.equals(payment.getUserId(), bookingUserId)) {
                 throw new PaymentOwnershipException(
@@ -418,10 +449,14 @@ public class UserPaymentServiceImpl implements UserPaymentService {
                 userDiningDao.updateTableBookingStatus(
                         booking.getBookingId(),
                         "BOOKED");
-            } else if (playBookingDao.updateBookingStatus(
-                    playBooking.getBookingId(), "CONFIRMED") <= 0) {
-                throw new PaymentProcessingException(
-                        "Play booking could not be confirmed");
+            } else if (playBooking != null) {
+                if (playBookingDao.updateBookingStatus(
+                        playBooking.getBookingId(), "CONFIRMED") <= 0) {
+                    throw new PaymentProcessingException(
+                            "Play booking could not be confirmed");
+                }
+            } else {
+                confirmStoreBooking(storeBooking);
             }
 
             return true;
@@ -451,13 +486,19 @@ public class UserPaymentServiceImpl implements UserPaymentService {
             String userId) {
 
         Booking booking = userDiningDao.getBooking(bookingId);
+        Booking storeBooking = booking == null
+                ? bookingDao.getStoreBookingById(bookingId)
+                : null;
 
-        if (booking == null) {
+        if (booking == null && storeBooking == null) {
             throw new BookingNotFoundException(
                     "Booking not found: " + bookingId);
         }
 
-        if (!Objects.equals(booking.getUserId(), userId)) {
+        String bookingUserId = booking != null
+                ? booking.getUserId()
+                : storeBooking.getUserId();
+        if (!Objects.equals(bookingUserId, userId)) {
             throw new PaymentOwnershipException(
                     "This booking does not belong to the user");
         }
@@ -641,18 +682,25 @@ public class UserPaymentServiceImpl implements UserPaymentService {
         PlayBookingResponse playBooking = booking == null
                 ? playBookingDao.findByBookingId(payment.getBookingId()).orElse(null)
                 : null;
+        Booking storeBooking = booking == null && playBooking == null
+                ? bookingDao.getStoreBookingById(payment.getBookingId())
+                : null;
 
-        if (booking == null && playBooking == null) {
+        if (booking == null && playBooking == null && storeBooking == null) {
             throw new BookingNotFoundException(
                     "Booking not found: " + payment.getBookingId());
         }
 
         String bookingUserId = booking != null
                 ? booking.getUserId()
-                : playBooking.getUserId();
+                : playBooking != null
+                        ? playBooking.getUserId()
+                        : storeBooking.getUserId();
         String bookingStatus = booking != null
                 ? booking.getBookingStatus()
-                : playBooking.getStatus();
+                : playBooking != null
+                        ? playBooking.getStatus()
+                        : storeBooking.getBookingStatus();
 
         if (!Objects.equals(payment.getUserId(), bookingUserId)) {
             throw new PaymentOwnershipException(
@@ -684,16 +732,33 @@ public class UserPaymentServiceImpl implements UserPaymentService {
             userDiningDao.updateTableBookingStatus(
                     booking.getBookingId(),
                     "BOOKED");
-            } else if (playBookingDao.updateBookingStatus(
-                    playBooking.getBookingId(), "CONFIRMED") <= 0) {
-                throw new PaymentProcessingException(
-                        "Play booking could not be confirmed");
+            } else if (playBooking != null) {
+                if (playBookingDao.updateBookingStatus(
+                        playBooking.getBookingId(), "CONFIRMED") <= 0) {
+                    throw new PaymentProcessingException(
+                            "Play booking could not be confirmed");
+                }
+            } else {
+                confirmStoreBooking(storeBooking);
             }
         } else if (!"CONFIRMED".equalsIgnoreCase(bookingStatus)) {
 
             throw new PaymentProcessingException(
                     "Booking cannot be confirmed from status: "
                     + bookingStatus);
+        }
+    }
+
+    private void confirmStoreBooking(Booking storeBooking) {
+        bookingDao.updateBookingStatus(
+                storeBooking.getBookingId(), "CONFIRMED");
+        if (bookingDao.createVendorOrdersForBooking(
+                storeBooking.getBookingId()) <= 0) {
+            throw new PaymentProcessingException(
+                    "Store vendor orders could not be created");
+        }
+        if (storeBooking.getBookingId().startsWith("BOOK-CART-")) {
+            bookingDao.clearCart(storeBooking.getUserId());
         }
     }
 

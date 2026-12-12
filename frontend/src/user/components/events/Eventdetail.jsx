@@ -12,7 +12,6 @@ import {
   HiOutlineInformationCircle,
   HiOutlineExternalLink,
   HiOutlineX,
-  HiOutlineArrowLeft,
 } from "react-icons/hi";
 import { fetchEventById, fetchAllEvents, fetchEventSlots, fetchEventTicketCategories, fetchEventGuidelines, normalizeBackendEvents } from "../../api/eventsApi";
 import ReviewsSection from "../common/ReviewsSection";
@@ -58,16 +57,7 @@ const Eventdetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const stateEvent = location.state?.event || location.state?.experience || null;
-  const handleBackToActivities = () => {
-    const returnTo = location.state?.returnTo;
-    if (typeof returnTo === "string" && returnTo.startsWith("/")) {
-      navigate(returnTo, { state: location.state?.returnToState });
-    } else if (location.key !== "default") {
-      navigate(-1);
-    } else {
-      navigate("/activities");
-    }
-  };
+  const handleBackToEvents = () => navigate("/events");
   const [event, setEvent] = useState(
     stateEvent ? (normalizeBackendEvents([stateEvent])[0] || stateEvent) : null
   );
@@ -181,7 +171,7 @@ const Eventdetail = () => {
         <div className="event-detail-empty">
           <h2>Event Not Found</h2>
           <p>We couldn't find the event you were looking for.</p>
-          <button onClick={handleBackToActivities}>Back to Activities</button>
+          <button onClick={handleBackToEvents}>Back to Events</button>
         </div>
       </div>
     );
@@ -362,15 +352,6 @@ const Eventdetail = () => {
   return (
     <div className="event-detail-page-root events-page-theme-dark">
       <main className="event-detail-page">
-      <button
-        className="event-detail-back-btn"
-        type="button"
-        onClick={handleBackToActivities}
-        aria-label="Back to Activities"
-      >
-        <HiOutlineArrowLeft aria-hidden="true" />
-        <span>Back to Activities</span>
-      </button>
       {/* Main Two-Column Layout */}
       <div className="event-detail-main-layout">
         {/* Left Column: Media Banner & Extensive Information */}

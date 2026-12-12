@@ -1,7 +1,17 @@
 package app.service.impl;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.dao.EmptyResultDataAccessException;
+import app.dao.BookingDao;
 import app.dao.PaymentDao;
+import app.dto.BookingCartItem;
+import app.dto.DirectBookingProduct;
 import app.dto.FailedPaymentError;
 import app.dto.FailedPaymentInsight;
 import app.dto.FailedPaymentLogDTO;
@@ -24,20 +34,26 @@ import java.math.RoundingMode;
 
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.util.List;
-
 import app.service.PaymentService;
+import app.service.UserPaymentService;
 import jakarta.validation.Valid;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
 public class PaymentServiceImpl implements PaymentService { 
 
 	private final PaymentDao paymentDao;
+    private final BookingDao bookingDao;
+    private final UserPaymentService userPaymentService;
 
-    public PaymentServiceImpl(PaymentDao paymentDao) {
+    public PaymentServiceImpl(
+            PaymentDao paymentDao,
+            BookingDao bookingDao,
+            UserPaymentService userPaymentService) {
         this.paymentDao = paymentDao;
+        this.bookingDao = bookingDao;
+        this.userPaymentService = userPaymentService;
     }
 
     public TransactionSummary getTransactionSummary() {
@@ -283,9 +299,191 @@ public class PaymentServiceImpl implements PaymentService {
         return "\"" + text + "\"";
     }
 
+    @Transactional
 	public PaymentResponse makePayment(@Valid PaymentRequest request) {
-		// TODO Auto-generated method stub
-		return null;
+        if (request == null) {
+            throw new IllegalArgumentException("Payment request is required");
+        }
+
+        String userId = requireValue(request.getUserId(), "User ID");
+        String checkoutType = request.getCheckoutType() == null
+                ? "CART"
+                : request.getCheckoutType().trim().toUpperCase(Locale.ROOT);
+        if (!List.of("CART", "DIRECT").contains(checkoutType)) {
+            throw new IllegalArgumentException("Unsupported checkout type");
+        }
+
+        String paymentMethod = requireValue(
+                request.getPaymentMethod(), "Payment method")
+                .toUpperCase(Locale.ROOT);
+        if (!List.of("UPI", "CARD", "NET_BANKING", "COD")
+                .contains(paymentMethod)) {
+            throw new IllegalArgumentException("Unsupported payment method");
+        }
+
+        validateDeliveryDetails(request);
+
+        List<BookingCartItem> items = checkoutType.equals("DIRECT")
+                ? getDirectBookingItem(request)
+                : bookingDao.getCartItemsForBooking(userId);
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("The store cart is empty");
+        }
+
+        BigDecimal bookingAmount = BigDecimal.ZERO;
+        for (BookingCartItem item : items) {
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                throw new IllegalArgumentException(
+                        "Product quantity must be greater than zero");
+            }
+            if (item.getProductPrice() == null
+                    || item.getProductPrice().compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException(
+                        "Product price is invalid");
+            }
+            if (item.getAvailableQuantity() == null
+                    || item.getAvailableQuantity() < item.getQuantity()) {
+                throw new IllegalArgumentException(
+                        "Requested product quantity is not available");
+            }
+            if (item.getVendorId() == null || item.getVendorId().isBlank()) {
+                throw new IllegalStateException(
+                        "A store product is not linked to a vendor");
+            }
+            bookingAmount = bookingAmount.add(
+                    item.getProductPrice().multiply(
+                            BigDecimal.valueOf(item.getQuantity())));
+        }
+
+        bookingAmount = bookingAmount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal gstPercentage = BigDecimal.valueOf(18);
+        BigDecimal gstAmount = bookingAmount
+                .multiply(gstPercentage)
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        BigDecimal convenienceFee = BigDecimal.valueOf(50);
+        BigDecimal totalAmount = bookingAmount
+                .add(gstAmount)
+                .add(convenienceFee);
+
+        String bookingId = "BOOK-" + (checkoutType.equals("DIRECT")
+                ? "DIR-" : "CART-")
+                + UUID.randomUUID().toString()
+                        .substring(0, 8).toUpperCase(Locale.ROOT);
+
+        bookingDao.createBooking(bookingId, userId, totalAmount);
+        bookingDao.updateBookingStatus(bookingId, "PENDING");
+        for (BookingCartItem item : items) {
+            BigDecimal itemTotal = item.getProductPrice()
+                    .multiply(BigDecimal.valueOf(item.getQuantity()))
+                    .setScale(2, RoundingMode.HALF_UP);
+            bookingDao.createBookingItem(
+                    UUID.randomUUID().toString(),
+                    bookingId,
+                    item.getProductId(),
+                    item.getQuantity(),
+                    item.getProductPrice(),
+                    itemTotal,
+                    userId);
+        }
+        bookingDao.saveDeliveryDetails(
+                bookingId,
+                request.getRecipientName().trim(),
+                request.getPhoneNumber().trim(),
+                request.getAddress().trim(),
+                request.getCity().trim(),
+                request.getState().trim(),
+                request.getPincode().trim(),
+                userId);
+
+        PaymentResponse response;
+        if ("COD".equals(paymentMethod)) {
+            bookingDao.updateBookingStatus(bookingId, "CONFIRMED");
+            createVendorOrders(bookingId);
+            if ("CART".equals(checkoutType)) {
+                bookingDao.clearCart(userId);
+            }
+
+            response = new PaymentResponse();
+            response.setBookingId(bookingId);
+            response.setPaymentStatus("PENDING");
+            response.setAmount(totalAmount
+                    .multiply(BigDecimal.valueOf(100))
+                    .longValueExact());
+            response.setCurrency("INR");
+            response.setMessage(
+                    "Order placed. Payment is due on delivery.");
+        } else {
+            response = userPaymentService.createPaymentOrder(
+                    bookingId, userId);
+            response.setMessage("Complete Razorpay checkout to confirm your order.");
+        }
+
+        response.setBookingAmount(bookingAmount);
+        response.setGstPercentage(gstPercentage);
+        response.setGstAmount(gstAmount);
+        response.setConvenienceFee(convenienceFee);
+        response.setTotalAmount(totalAmount);
+        response.setPaymentMethod(paymentMethod);
+        return response;
 	}
+
+    private List<BookingCartItem> getDirectBookingItem(
+            PaymentRequest request) {
+        String productId = requireValue(
+                request.getProductId(), "Product ID");
+        Integer quantity = request.getQuantity();
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Product quantity must be greater than zero");
+        }
+
+        DirectBookingProduct product;
+        try {
+            product = bookingDao.getProductForBooking(productId);
+        } catch (EmptyResultDataAccessException exception) {
+            throw new IllegalArgumentException(
+                    "Product not found or unavailable", exception);
+        }
+
+        BookingCartItem item = new BookingCartItem();
+        item.setProductId(product.getProductId());
+        item.setProductName(product.getProductName());
+        item.setVendorId(product.getVendorId());
+        item.setQuantity(quantity);
+        item.setProductPrice(product.getProductPrice());
+        item.setAvailableQuantity(product.getAvailableQuantity());
+        List<BookingCartItem> items = new ArrayList<>();
+        items.add(item);
+        return items;
+    }
+
+    private void createVendorOrders(String bookingId) {
+        if (bookingDao.createVendorOrdersForBooking(bookingId) <= 0) {
+            throw new IllegalStateException(
+                    "No vendor orders were created for store booking "
+                            + bookingId);
+        }
+    }
+
+    private void validateDeliveryDetails(PaymentRequest request) {
+        requireValue(request.getRecipientName(), "Recipient name");
+        requireValue(request.getPhoneNumber(), "Phone number");
+        requireValue(request.getAddress(), "Delivery address");
+        requireValue(request.getCity(), "City");
+        requireValue(request.getState(), "State");
+        String pincode = requireValue(request.getPincode(), "Pincode");
+        if (!request.getPhoneNumber().trim().matches("\\d{10}")
+                || !pincode.matches("\\d{6}")) {
+            throw new IllegalArgumentException(
+                    "Enter a valid 10-digit phone number and 6-digit pincode");
+        }
+    }
+
+    private String requireValue(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " is required");
+        }
+        return value.trim();
+    }
     }
  
