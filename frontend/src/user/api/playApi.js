@@ -821,6 +821,7 @@ export const createPlayBooking = async (bookingData = {}) => {
     state,
     bookingDetails,
     bookingDate,
+    bookingTime: String(bookingData.bookingTime || '').trim(),
     amount,
   };
 

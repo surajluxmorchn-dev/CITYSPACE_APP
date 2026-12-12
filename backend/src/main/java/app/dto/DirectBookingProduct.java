@@ -9,6 +9,7 @@ public class DirectBookingProduct {
 
     private String productId;
     private String productName;
+    private String vendorId;
     private BigDecimal productPrice;
     private Integer availableQuantity;
 }

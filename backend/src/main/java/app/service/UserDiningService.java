@@ -43,7 +43,8 @@ public interface UserDiningService {
             String eventId,
             String bookingDate,
             String zoneName,
-            int numberOfGuests
+            int numberOfGuests,
+            String slotId
     );
    List<Map<String, Object>> getDiningHoursByEventId(String eventId);
 

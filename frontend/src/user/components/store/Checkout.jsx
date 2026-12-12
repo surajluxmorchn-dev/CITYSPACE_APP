@@ -7,6 +7,7 @@ import {
   getStoredUserId,
   makeStorePayment,
 } from '../../api/storeApi';
+import { loadRazorpayCheckout, verifyPayment } from '../../api/paymentApi';
 import Footer from '../home/Footer';
 import './Checkout.css';
 
@@ -162,7 +163,59 @@ const Checkout = () => {
       };
 
       const paymentRes = await makeStorePayment(payload);
-      setReceipt(paymentRes);
+      if (paymentMethod === 'COD') {
+        setReceipt(paymentRes);
+        return;
+      }
+
+      if (!paymentRes?.razorpayOrderId || !paymentRes?.razorpayKeyId) {
+        throw new Error('Unable to initialize Razorpay payment.');
+      }
+
+      const Razorpay = await loadRazorpayCheckout();
+      const checkout = new Razorpay({
+        key: paymentRes.razorpayKeyId,
+        amount: paymentRes.amount,
+        currency: paymentRes.currency || 'INR',
+        name: 'CitySpace',
+        description: 'Store order payment',
+        order_id: paymentRes.razorpayOrderId,
+        prefill: {
+          name: delivery.recipientName.trim(),
+          email: storedUser?.email || '',
+          contact: String(delivery.phoneNumber).trim(),
+        },
+        handler: async (razorpayResult) => {
+          try {
+            const verification = await verifyPayment(razorpayResult);
+            if (verification?.paymentStatus !== 'SUCCESS') {
+              throw new Error('Razorpay payment could not be verified.');
+            }
+            setReceipt({
+              ...paymentRes,
+              paymentStatus: 'SUCCESS',
+              transactionId: razorpayResult.razorpay_payment_id,
+              paymentDate: new Date().toISOString(),
+              message: 'Payment successful and your store order is confirmed.',
+            });
+          } catch (verificationError) {
+            setError(
+              verificationError?.response?.data?.message ||
+                verificationError?.response?.data ||
+                verificationError?.message ||
+                'Payment verification failed. Your order has not been confirmed.'
+            );
+          }
+        },
+      });
+
+      checkout.on('payment.failed', (failure) => {
+        setError(
+          failure?.error?.description ||
+            'Razorpay payment failed. Your order has not been confirmed.'
+        );
+      });
+      checkout.open();
     } catch (err) {
       setError(
         err?.response?.data?.message ||
@@ -237,7 +290,7 @@ const Checkout = () => {
               </div>
               <hr className="summary-divider" />
               <div className="summary-row grand-total">
-                <span>Total Paid</span>
+                <span>{receipt.paymentStatus === 'SUCCESS' ? 'Total Paid' : 'Amount Due'}</span>
                 <span>₹{Number(receipt.totalAmount || 0).toLocaleString('en-IN')}</span>
               </div>
             </div>

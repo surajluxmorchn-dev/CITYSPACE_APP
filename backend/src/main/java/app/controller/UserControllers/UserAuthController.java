@@ -4,6 +4,7 @@ package app.controller.UserControllers;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import app.dto.LoginRequest;
 import app.dto.LoginResponse;
 import app.dto.OtpVerificationRequest;
 import app.dto.PasswordResetRequest;
+import app.dto.RegistrationOtpResendRequest;
 import app.entity.Auth;
 
 @RestController
@@ -39,6 +41,25 @@ public class UserAuthController {
     @PostMapping("/register")
     public String register(@RequestBody Auth auth) {
         return authService.register(auth);
+    }
+
+    @PostMapping("/resend-registration-otp")
+    public ResponseEntity<Map<String, Object>> resendRegistrationOtp(
+            @Valid @RequestBody RegistrationOtpResendRequest request) {
+        String message = authService.resendRegistrationOtp(request.getEmail());
+        boolean success = message.toLowerCase().contains("sent");
+
+        if (!success) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", message
+            ));
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", message
+        ));
     }
 
     @PostMapping("/verify-email")

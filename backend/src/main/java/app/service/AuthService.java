@@ -11,6 +11,8 @@ public interface AuthService {
 
     String register(Auth auth);
 
+    String resendRegistrationOtp(String email);
+
     String verifyEmail(String email, String otp);
 
     String requestPasswordResetOtp(String email);

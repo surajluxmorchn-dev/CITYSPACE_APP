@@ -14,6 +14,7 @@ public class PlayBookingRequest {
     private String state;
     private String bookingDetails;
     private LocalDate bookingDate;
+    private String bookingTime;
     private BigDecimal amount;
 
     public String getVendorId() { return vendorId; }
@@ -39,6 +40,9 @@ public class PlayBookingRequest {
 
     public LocalDate getBookingDate() { return bookingDate; }
     public void setBookingDate(LocalDate bookingDate) { this.bookingDate = bookingDate; }
+
+    public String getBookingTime() { return bookingTime; }
+    public void setBookingTime(String bookingTime) { this.bookingTime = bookingTime; }
 
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }

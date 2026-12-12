@@ -2,7 +2,10 @@ package app.dao.impl;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.Comparator;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
@@ -41,6 +44,9 @@ public class EventBookingDaoImpl implements EventBookingDao {
 
     @Value("${events.individual.event.booking.list}")
     private String eventBookingListQuery;
+
+    @Value("${events.individual.event.common.booking.list}")
+    private String commonEventBookingListQuery;
 
     @Value("${booking.getBookingsByUser}")
     private String getByUserQuery;
@@ -108,7 +114,16 @@ public class EventBookingDaoImpl implements EventBookingDao {
             String vendorId,
             String eventId) {
 
-        return jdbcTemplate.query(
+        List<EventBooking> commonBookings = jdbcTemplate.query(
+                commonEventBookingListQuery,
+                eventDashboardRowMapper.eventBookingMapper(),
+                vendorId,
+                vendorId,
+                eventId,
+                eventId
+        );
+
+        List<EventBooking> legacyBookings = jdbcTemplate.query(
                 eventBookingListQuery,
                 eventDashboardRowMapper.eventBookingMapper(),
                 vendorId,
@@ -116,6 +131,18 @@ public class EventBookingDaoImpl implements EventBookingDao {
                 eventId,
                 eventId
         );
+
+        Map<String, EventBooking> bookingsById = new LinkedHashMap<>();
+        commonBookings.forEach(booking ->
+                bookingsById.put(booking.getBookingId(), booking));
+        legacyBookings.forEach(booking ->
+                bookingsById.putIfAbsent(booking.getBookingId(), booking));
+
+        return bookingsById.values().stream()
+                .sorted(Comparator.comparing(
+                        EventBooking::getCreatedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
     }
 
     // ==========================================

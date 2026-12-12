@@ -104,14 +104,16 @@ public ResponseEntity<List<Map<String, Object>>> getDiningHours(
             @PathVariable String eventId,
             @RequestParam(required = false) String bookingDate,
             @RequestParam int numberOfGuests,
-            @RequestParam(required = false) String zoneName) {
+            @RequestParam(required = false) String zoneName,
+            @RequestParam(required = false) String slotId) {
 
         DiningAvailabilityResponse response =
                 userService.getDiningAvailability(
                         eventId,
                         bookingDate,
                         zoneName,
-                        numberOfGuests);
+                        numberOfGuests,
+                        slotId);
 
         return ResponseEntity.ok(response);
     }

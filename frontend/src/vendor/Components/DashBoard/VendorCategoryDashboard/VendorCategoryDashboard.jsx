@@ -641,7 +641,7 @@ const DEFAULT_DINING_FACILITIES = ["Air conditioning", "Parking", "Wi-Fi", "Live
         setPlayLoadError("");
         Promise.all([
           getPlayOverview(currentVendorId, headerDate).catch((error) => (error.response?.status === 404 ? null : Promise.reject(error))),
-          getPlayBookings(currentVendorId).catch((error) => (error.response?.status === 404 ? [] : Promise.reject(error))),
+          getPlayBookings(currentVendorId, headerDate).catch((error) => (error.response?.status === 404 ? [] : Promise.reject(error))),
         ])
           .then(([overview, bookings]) => {
             if (!active) return;
